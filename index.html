@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suivi des Travaux</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+
+    <!-- ### FEUILLE DE STYLE (CSS) - DESIGN PROFESSIONNEL ### -->
+    <style>
+        :root {
+            --bg-color: #1a1a1d;
+            --surface-color: #2c2f36;
+            --primary-color: #4a90e2;
+            --text-color: #f5f5f5;
+            --text-secondary-color: #a9a9a9;
+            --border-color: #3a3d46;
+            --font-main: 'Lato', sans-serif;
+            --font-headings: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-main);
+            margin: 0;
+            padding-bottom: 90px;
+        }
+
+        header {
+            background-color: var(--surface-color);
+            padding: 15px 30px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        header h1 {
+            font-family: var(--font-headings);
+            font-size: 1.8em;
+            font-weight: 600;
+            color: var(--text-color);
+            margin: 0;
+        }
+
+        main {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h2 {
+            font-family: var(--font-headings);
+            font-weight: 600;
+            color: var(--primary-color);
+            text-align: center;
+            font-size: 2.2em;
+            margin-top: 20px;
+            margin-bottom: 40px;
+        }
+
+        /* Système de pages */
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* Styles des tableaux */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--surface-color);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            /* Ajout d'une marge en haut pour compenser la suppression du h2 */
+            margin-top: 30px;
+        }
+        .data-table th, .data-table td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .data-table th {
+            background-color: rgba(0,0,0,0.2);
+            font-family: var(--font-headings);
+            font-weight: 600;
+        }
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        .data-table tbody tr:nth-child(even) {
+            background-color: rgba(0,0,0,0.15);
+        }
+        .data-table .amount {
+            text-align: right;
+            font-weight: bold;
+            font-family: var(--font-main);
+        }
+        .data-table .total-row td {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--primary-color);
+            background-color: rgba(74, 144, 226, 0.1);
+        }
+
+        /* Grille des postes */
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        .post-card {
+            background-color: var(--surface-color);
+            padding: 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+        }
+        .post-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        .post-card h3 {
+            font-family: var(--font-headings);
+            font-weight: 600;
+            margin: 0 0 10px 0;
+            color: var(--text-color);
+            font-size: 1.3em;
+        }
+        .post-card .amount {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        /* Page de détails */
+        .total-display {
+            text-align: center;
+            font-size: 1.6em;
+            font-family: var(--font-headings);
+            font-weight: 600;
+            padding: 25px;
+            margin: 20px auto 40px auto;
+            border: 1px solid var(--border-color);
+            background-color: var(--surface-color);
+            border-radius: 8px;
+            width: fit-content;
+        }
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 30px;
+        }
+        .detail-card {
+            padding: 40px;
+        }
+
+        /* Barre de navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--surface-color);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 15px 0;
+            border-top: 1px solid var(--border-color);
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
+        }
+        .nav-button {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 12px 25px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-family: var(--font-headings);
+            transition: background-color 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-size: 1em;
+        }
+        .nav-button:hover {
+            background-color: #5a9ee6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- =================================================================== -->
+    <!--                       PAGE 1 : ACCUEIL (MODIFIÉE)                   -->
+    <!-- =================================================================== -->
+    <div id="page-accueil" class="page active">
+        <header>
+            <h1>Tableau de bord</h1>
+        </header>
+        <main>
+            <!-- Le titre h2 a été retiré d'ici -->
+            <table class="data-table">
+                <tbody id="recap-table-body">
+                    <!-- Généré par JS -->
+                </tbody>
+            </table>
+        </main>
+    </div>
+
+    <!-- =================================================================== -->
+    <!--                       PAGE 2 : POSTES                               -->
+    <!-- =================================================================== -->
+    <div id="page-postes" class="page">
+        <header><h1>Postes de Dépenses</h1></header>
+        <main>
+            <div id="posts-grid-container" class="posts-grid">
+                <!-- Généré par JS -->
+            </div>
+        </main>
+    </div>
+
+    <!-- =================================================================== -->
+    <!--                       PAGE 3 : DÉTAILS D'UN POSTE                     -->
+    <!-- =================================================================== -->
+    <div id="page-details" class="page">
+        <header><h1 id="details-header-title">Détail du Poste</h1></header>
+        <main>
+            <h2 id="details-page-title">Titre du Poste</h2>
+            <div id="details-total" class="total-display">Montant total = 0 €</div>
+            <div class="details-grid">
+                <div id="details-card-materiaux" class="post-card detail-card" data-type="materiaux">
+                    <h3>Matériaux</h3>
+                    <p class="amount" id="details-amount-materiaux">0 €</p>
+                </div>
+                <div id="details-card-maindoeuvre" class="post-card detail-card" data-type="maindoeuvre">
+                    <h3>Main d'œuvre</h3>
+                    <p class="amount" id="details-amount-maindoeuvre">0 €</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- =================================================================== -->
+    <!--                       PAGE 4 : SOUS-DÉTAILS                         -->
+    <!-- =================================================================== -->
+    <div id="page-sous-details" class="page">
+        <header><h1 id="sous-details-header-title">Sous-Détails</h1></header>
+        <main>
+            <h2 id="sous-details-page-title">Titre du sous-détail</h2>
+            <div id="sous-details-total" class="total-display">Montant total = 0 €</div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th class="amount">Montant</th>
+                    </tr>
+                </thead>
+                <tbody id="sous-details-table-body">
+                    <!-- Généré par JS -->
+                </tbody>
+            </table>
+        </main>
+    </div>
+
+    <!-- =================================================================== -->
+    <!--                       BARRE DE NAVIGATION DU BAS                      -->
+    <!-- =================================================================== -->
+    <nav class="bottom-nav">
+        <button id="nav-button-back" class="nav-button">Retour</button>
+        <button id="nav-button-home" class="nav-button">Accueil</button>
+        <button id="nav-button-postes" class="nav-button">Postes</button>
+    </nav>
+
+
+    <!-- ### SCRIPT JAVASCRIPT ### -->
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        // ===================================================================
+        // ### BASE DE DONNÉES ###
+        // C'est ici que vous entrez et modifiez toutes vos données.
+        // ===================================================================
+        const database = {
+            recap: {
+                "Frais architecte": 10000,
+                "Frais ingénieur": 5000,
+                "Prêt panneaux": 15000,
+                "Frais notaire": 12000,
+                "Prêt maison": 200000,
+                "Prêt travaux": 50000,
+                "Fonds propres": 30000,
+            },
+            postes: {
+                maconnerie: {
+                    titre: "Maçonnerie",
+                    materiaux: {
+                        details: [
+                            { desc: "Béton et ciment", montant: 5000 }, { desc: "Aciers pour béton armé", montant: 3000 }, { desc: "Parpaings et briques", montant: 7000 },
+                        ]
+                    },
+                    maindoeuvre: {
+                        details: [
+                            { desc: "Chef de chantier (forfait)", montant: 4000 }, { desc: "Équipe maçons (heures)", montant: 6000 },
+                        ]
+                    }
+                },
+                toiture: {
+                    titre: "Toiture",
+                    materiaux: { details: [{ desc: "Tuiles", montant: 10000 }, { desc: "Charpente", montant: 4000 }] },
+                    maindoeuvre: { details: [{ desc: "Couvreur", montant: 8000 }] }
+                },
+                escalier: {
+                    titre: "Escalier",
+                    materiaux: { details: [{ desc: "Escalier préfabriqué", montant: 3000 }] },
+                    maindoeuvre: { details: [{ desc: "Pose", montant: 1500 }] }
+                },
+                jardin: { titre: "Jardin + Déchets", materiaux: { details: [] }, maindoeuvre: { details: [] } },
+                decharge: { titre: "Décharge", materiaux: { details: [] }, maindoeuvre: { details: [] } },
+                chauffage: { titre: "Chauffage/Sanitaire", materiaux: { details: [] }, maindoeuvre: { details: [] } },
+                chassis: { titre: "Châssis", materiaux: { details: [] }, maindoeuvre: { details: [] } },
+                cuisine: { titre: "Cuisine", materiaux: { details: [] }, maindoeuvre: { details: [] } },
+                facade: { titre: "Façade", materiaux: { details: [] }, maindoeuvre: { details: [] } },
+                electricite: { titre: "Électricité", materiaux: { details: [] }, maindoeuvre: { details: [] } },
+                plafonnage: { titre: "Plafonnage", materiaux: { details: [] }, maindoeuvre: { details: [] } },
+                amenagement_interieur: { titre: "Aménagement intérieur", materiaux: { details: [] }, maindoeuvre: { details: [] } },
+                amenagement_exterieur: { titre: "Aménagement extérieur", materiaux: { details: [] }, maindoeuvre: { details: [] } },
+                chappe: { titre: "Chappe et Carrelages", materiaux: { details: [] }, maindoeuvre: { details: [] } }
+            }
+        };
+
+        // ===================================================================
+        // ### LOGIQUE DE L'APPLICATION (Ne pas modifier) ###
+        // ===================================================================
+
+        const pages = document.querySelectorAll('.page');
+        let navigationHistory = [{ page: 'page-accueil' }]; 
+        let currentPosteKey = null;
+
+        const formatCurrency = (value) => value.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
+
+        const calculateTotal = (items) => items.reduce((sum, item) => sum + item.montant, 0);
+
+        Object.keys(database.postes).forEach(key => {
+            const poste = database.postes[key];
+            poste.materiaux.total = calculateTotal(poste.materiaux.details);
+            poste.maindoeuvre.total = calculateTotal(poste.maindoeuvre.details);
+            poste.total = poste.materiaux.total + poste.maindoeuvre.total;
+        });
+
+        const showPage = (pageId) => {
+            pages.forEach(page => page.classList.toggle('active', page.id === pageId));
+            window.scrollTo(0, 0);
+        };
+        
+        const navigateTo = (pageId, context = {}) => {
+            const newHistoryState = { page: pageId, ...context };
+            navigationHistory.push(newHistoryState);
+            showPage(pageId);
+        }
+        
+        const goBack = () => {
+            if (navigationHistory.length > 1) {
+                navigationHistory.pop();
+                const lastState = navigationHistory[navigationHistory.length - 1];
+                switch(lastState.page) {
+                    case 'page-accueil': renderHomePage(); break;
+                    case 'page-postes': renderPostesPage(); break;
+                    case 'page-details': renderDetailsPage(lastState.posteKey); break;
+                    case 'page-sous-details': renderSousDetailsPage(lastState.posteKey, lastState.type); break;
+                }
+                // Pour éviter de ré-empiler l'historique en retournant
+                navigationHistory.pop();
+            }
+        }
+        
+        function renderHomePage() {
+            const tbody = document.getElementById('recap-table-body');
+            tbody.innerHTML = '';
+            let total = 0;
+            const recapData = database.recap;
+            for (const key in recapData) {
+                const amount = recapData[key];
+                total += amount;
+                const row = `<tr><td>${key}</td><td class="amount">${formatCurrency(amount)}</td></tr>`;
+                tbody.insertAdjacentHTML('beforeend', row);
+            }
+            const totalSansFondsPropres = total - (recapData['Fonds propres'] || 0);
+            
+            tbody.insertAdjacentHTML('beforeend', `<tr class="total-row"><td>Total hors fonds propres</td><td class="amount">${formatCurrency(totalSansFondsPropres)}</td></tr>`);
+            tbody.insertAdjacentHTML('beforeend', `<tr class="total-row"><td>Total Général</td><td class="amount">${formatCurrency(total)}</td></tr>`);
+            navigateTo('page-accueil');
+        }
+
+        function renderPostesPage() {
+            const container = document.getElementById('posts-grid-container');
+            container.innerHTML = '';
+            for (const key in database.postes) {
+                const poste = database.postes[key];
+                const card = document.createElement('div');
+                card.className = 'post-card';
+                card.dataset.posteKey = key;
+                card.innerHTML = `<h3>${poste.titre}</h3><p class="amount">${formatCurrency(poste.total)}</p>`;
+                container.appendChild(card);
+            }
+            navigateTo('page-postes');
+        }
+
+        function renderDetailsPage(posteKey) {
+            currentPosteKey = posteKey;
+            const poste = database.postes[posteKey];
+            document.getElementById('details-header-title').textContent = `Détail : ${poste.titre}`;
+            document.getElementById('details-page-title').textContent = poste.titre;
+            document.getElementById('details-total').textContent = `Montant total = ${formatCurrency(poste.total)}`;
+            document.getElementById('details-amount-materiaux').textContent = formatCurrency(poste.materiaux.total);
+            document.getElementById('details-amount-maindoeuvre').textContent = formatCurrency(poste.maindoeuvre.total);
+            navigateTo('page-details', { posteKey });
+        }
+        
+        function renderSousDetailsPage(posteKey, type) {
+            const poste = database.postes[posteKey];
+            const data = poste[type];
+            const typeText = type === 'materiaux' ? 'Matériaux' : "Main d'œuvre";
+            
+            document.getElementById('sous-details-header-title').textContent = `${poste.titre} - ${typeText}`;
+            document.getElementById('sous-details-page-title').textContent = `Détail des ${typeText}`;
+            document.getElementById('sous-details-total').textContent = `Montant total = ${formatCurrency(data.total)}`;
+            
+            const tableBody = document.getElementById('sous-details-table-body');
+            tableBody.innerHTML = '';
+            
+            if (data.details.length > 0) {
+                data.details.forEach(item => {
+                    const row = `<tr><td>${item.desc}</td><td class="amount">${formatCurrency(item.montant)}</td></tr>`;
+                    tableBody.insertAdjacentHTML('beforeend', row);
+                });
+            } else {
+                 tableBody.innerHTML = `<tr><td colspan="2">Aucun détail disponible.</td></tr>`;
+            }
+            navigateTo('page-sous-details', { posteKey, type });
+        }
+
+        document.body.addEventListener('click', (e) => {
+            const posteCard = e.target.closest('.post-card');
+            const detailCard = e.target.closest('.detail-card');
+            
+            if (posteCard && !detailCard) { // Clic sur une carte de la page des postes
+                renderDetailsPage(posteCard.dataset.posteKey);
+            } else if (detailCard) { // Clic sur une carte de la page de détail (Matériaux/MO)
+                renderSousDetailsPage(currentPosteKey, detailCard.dataset.type);
+            }
+        });
+        
+        document.getElementById('nav-button-home').addEventListener('click', () => {
+            navigationHistory = [];
+            renderHomePage()
+        });
+        document.getElementById('nav-button-postes').addEventListener('click', () => renderPostesPage());
+        document.getElementById('nav-button-back').addEventListener('click', goBack);
+
+        renderHomePage();
+        navigationHistory = [{ page: 'page-accueil' }]; // Reset history on load
+    });
+    </script>
+</body>
+</html>
